@@ -1,0 +1,2 @@
+pytest>=8.0
+pytest-playwright[base-url]>=0.5
