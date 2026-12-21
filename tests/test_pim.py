@@ -42,3 +42,34 @@ def test_search_for_added_employee(logged_in_page: Page):
 
     expect(employees.result_rows).to_have_count(1)
     expect(employees.result_rows.first).to_contain_text(last_name)
+
+
+def test_reset_clears_employee_information_filters(logged_in_page: Page):
+    employees = EmployeeListPage(logged_in_page)
+    employees.open()
+    employees.wait_for_list()
+
+    # Use an id no employee has, so the search returns nothing and the reset visibly restores the list.
+    employees.employee_name_input.fill('No Such Employee')
+    employees.employee_id_input.fill(f'X{uuid.uuid4().hex[:8]}')
+    employees.select_option(employees.employment_status_select, 'Full-Time Permanent')
+    employees.select_option(employees.include_select, 'Current and Past Employees')
+    supervisor = employees.select_autocomplete(employees.supervisor_name_input, 'a')
+    employees.select_option(employees.job_title_select, 1)
+    employees.select_option(employees.sub_unit_select, 1)
+    employees.search()
+    expect(employees.result_rows).to_have_count(0)
+    expect(employees.supervisor_name_input).to_have_value(supervisor)
+    expect(employees.job_title_select).not_to_have_text('-- Select --')
+    expect(employees.sub_unit_select).not_to_have_text('-- Select --')
+
+    employees.reset()
+
+    expect(employees.employee_name_input).to_have_value('')
+    expect(employees.employee_id_input).to_have_value('')
+    expect(employees.employment_status_select).to_have_text('-- Select --')
+    expect(employees.include_select).to_have_text('Current Employees Only')
+    expect(employees.supervisor_name_input).to_have_value('')
+    expect(employees.job_title_select).to_have_text('-- Select --')
+    expect(employees.sub_unit_select).to_have_text('-- Select --')
+    expect(employees.result_rows.first).to_be_visible()

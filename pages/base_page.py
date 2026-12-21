@@ -20,6 +20,10 @@ class BasePage:
     def go_to_menu(self, item: str) -> None:
         self.page.locator('.oxd-main-menu-item', has_text=item).click()
 
+    def go_to_tab(self, tab: str) -> None:
+        """Click a tab in the module's top navigation bar, e.g. PIM > Reports."""
+        self.page.locator('.oxd-topbar-body-nav-tab', has_text=tab).click()
+
     def logout(self) -> None:
         self.user_dropdown.click()
         self.logout_link.click()
